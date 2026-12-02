@@ -72,6 +72,9 @@
             margin: 30px 0;
         }
     }
+    .milestonesitems {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
 </style>
 
 @model List<DTOs.UISectionVM>
@@ -101,7 +104,7 @@
                     <p>@items[0].Description</p>
                 </div>
 
-                <div class="milestone-item">
+                @*<div class="milestone-item">
                     <h2 class="milestone-number"
                         data-target="150"
                         data-decimals="0"
@@ -110,7 +113,7 @@
                     </h2>
                     <h3>@items[1].Heading</h3>
                     <p>@items[1].Description</p>
-                </div>
+                </div>*@
 
                 <div class="milestone-item">
                     <h2 class="milestone-number"
@@ -119,8 +122,8 @@
                         data-suffix="%">
                         0
                     </h2>
-                    <h3>@items[2].Heading</h3>
-                    <p>@items[2].Description</p>
+                    <h3>@items[1].Heading</h3>
+                    <p>@items[1].Description</p>
                 </div>
 
             </div>
