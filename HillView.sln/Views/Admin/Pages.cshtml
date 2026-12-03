@@ -5,6 +5,19 @@
     ViewBag.Title = "Manage Pages";
     Layout = "~/Views/Shared/Admin/_AdminLayoutPage.cshtml";
 }
+<style>
+    /* Page Filter Section */
+    .page-filter-section {
+        background-color: #f9f9f9;
+        border: 1px solid #dfdfdf;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    .form-control, .form-select {
+        background: white;
+    }
+</style>
 
 <div class="container-fluid">
     <div class="row mb-3 align-items-center">
@@ -29,15 +42,72 @@
     <div id="pageMessage"></div>
     <div class="card">
         <div class="card-body">
+
+            <div class="page-filter-section">
+                <div class="row g-2 mb-3">
+                    <div class="col-md-3">
+                        <input type="text" id="filterTitle"
+                               class="form-control"
+                               placeholder="Search Title..." />
+                    </div>
+
+                    <div class="col-md-3">
+                        <input type="text" id="filterSlug"
+                               class="form-control"
+                               placeholder="Search URL Slug..." />
+                    </div>
+
+                    <div class="col-md-2">
+                        <select id="filterNavigation" class="form-select">
+                            <option value="">All Navigation</option>
+                            <option value="yes">Yes</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select id="filterStatus" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="published">Published</option>
+                            <option value="draft">Draft</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select id="sortBy" class="form-select">
+                            <option value="">Sort By</option>
+                            <option value="0">Title</option>
+                            <option value="1">URL Slug</option>
+                            <option value="3">Status</option>
+                            <option value="4">Display Order</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select id="sortDirection" class="form-select">
+                            <option value="asc">Ascending</option>
+                            <option value="desc">Descending</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="button" id="clearFilters"
+                                class="btn btn-outline-indigo w-100">
+                            Clear Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
             <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle">
+                <table id="pagesTable"
+                       class="table table-striped table-hover align-middle">
                     <thead>
                         <tr>
                             <th>Title</th>
                             <th>URL Slug</th>
                             <th>Navigation</th>
                             <th>Status</th>
-                            <th>Display Order</th>
+                            <th title="Display Order">Order</th>
                             <th style="width: 260px;">Actions</th>
                         </tr>
                     </thead>
@@ -46,7 +116,7 @@
                         {
                             foreach (var page in Model)
                             {
-                                <tr>
+                                <tr class="page-row">
                                     <td>@page.Title</td>
                                     <td>/@page.Slug</td>
                                     <td>
@@ -120,6 +190,95 @@
 @section scripts {
     <script>
         $(function () {
+
+            // Filter pages
+            function filterPages() {
+
+                var title = $('#filterTitle').val().toLowerCase();
+                var slug = $('#filterSlug').val().toLowerCase();
+                var navigation = $('#filterNavigation').val();
+                var status = $('#filterStatus').val();
+
+                $('#pagesTable tbody tr.page-row').each(function () {
+
+                    var row = $(this);
+
+                    var rowTitle = row.find('td:eq(0)').text().toLowerCase();
+                    var rowSlug = row.find('td:eq(1)').text().toLowerCase();
+                    var rowNavigation = row.find('td:eq(2)').text().trim().toLowerCase();
+                    var rowStatus = row.find('td:eq(3)').text().trim().toLowerCase();
+
+                    var matches =
+                        rowTitle.includes(title) &&
+                        rowSlug.includes(slug) &&
+                        (!navigation || rowNavigation === navigation) &&
+                        (!status || rowStatus === status);
+
+                    row.toggle(matches);
+                });
+            }
+
+            // Search and filter events
+            $('#filterTitle, #filterSlug').on('input', filterPages);
+
+            $('#filterNavigation, #filterStatus').on('change', filterPages);
+
+
+            // Sort pages
+            function sortPages() {
+
+                var column = $('#sortBy').val();
+                var direction = $('#sortDirection').val();
+
+                if (column === '') return;
+
+                var rows = $('#pagesTable tbody tr.page-row').get();
+
+                rows.sort(function (a, b) {
+
+                    var valueA = $(a).children('td').eq(column).text().trim();
+                    var valueB = $(b).children('td').eq(column).text().trim();
+
+                    var comparison;
+
+                    if (column === '4') {
+                        comparison = Number(valueA) - Number(valueB);
+                    }
+                    else {
+                        comparison = valueA.localeCompare(valueB, undefined, {
+                            numeric: true,
+                            sensitivity: 'base'
+                        });
+                    }
+
+                    return direction === 'asc' ? comparison : -comparison;
+                });
+
+                $.each(rows, function (_, row) {
+                    $('#pagesTable tbody').append(row);
+                });
+
+                filterPages();
+            }
+
+            $('#sortBy, #sortDirection').on('change', sortPages);
+
+
+            // Clear filters
+            $('#clearFilters').on('click', function () {
+
+                $('#filterTitle').val('');
+                $('#filterSlug').val('');
+                $('#filterNavigation').val('');
+                $('#filterStatus').val('');
+                $('#sortBy').val('');
+                $('#sortDirection').val('asc');
+
+                $('#pagesTable tbody tr.page-row').show();
+            });
+
+
+
             var deletePageUrl = '@Url.Action("DeletePage", "Admin")';
             var pagesUrl = '@Url.Action("Pages", "Admin")';
 

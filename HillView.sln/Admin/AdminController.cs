@@ -3091,7 +3091,6 @@ namespace HillView.sln.Admin
         #endregion
 
         #region Buttons CRUD
-
         [HttpGet]
         public async Task<ActionResult> Buttons()
         {
